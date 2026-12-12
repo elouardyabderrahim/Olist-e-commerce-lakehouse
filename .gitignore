@@ -1,6 +1,6 @@
 .env
-data/rwa/*
-!data/rwa/.gitkeep
+data/raw/*
+!data/raw/.gitkeep
 .venv/
 __pycache__/
 # dbt 
