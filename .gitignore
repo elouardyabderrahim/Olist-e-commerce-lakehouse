@@ -1,0 +1,14 @@
+.env
+data/rwa/*
+!data/rwa/.gitkeep
+.venv/
+__pycache__/
+# dbt 
+dbt/target/
+dbt/logs/
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+.DS_Store
