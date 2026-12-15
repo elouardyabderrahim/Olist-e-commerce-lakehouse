@@ -1,0 +1,13 @@
+services:
+  postgres:
+    image: postgres:16
+    container_name: olis-db
+    restart: unless-stopped # restart after crash or a docker restart unless I didn't stop it 
+    environment:
+      - POSTGRES_USER=${POSTGRES_USER}
+      - POSTGRES_PASSWORD=${POSTGRES_PASSWORD}
+      - POSTGRES_DB=${POSTGRES_DB}
+    ports:
+      #- "${POSTGRES_PORT:-5432:5432}"  # :-5432 is a default value: use POSTGRES_PORT from .env, or 5432 if it isn't set.
+      - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"  #Without 127.0.0.1, Docker listens on all network interfaces (0.0.0.0). 
+       # On a café or office Wi-Fi, other people on the network could try to connect to your database. With it, only your own machine can.
