@@ -12,3 +12,19 @@ dbt/logs/
 *.tfstate.*
 *.tfvars
 .DS_Store
+
+
+# uv / Python environment
+.venv/
+
+# Python caches
+*.pyc
+
+# Tool caches (ruff, pytest)
+.ruff_cache/
+.pytest_cache/
+
+# Build output (only if you ever package the project)
+build/
+dist/
+*.egg-info/
