@@ -11,3 +11,5 @@ services:
       #- "${POSTGRES_PORT:-5432:5432}"  # :-5432 is a default value: use POSTGRES_PORT from .env, or 5432 if it isn't set.
       - "127.0.0.1:${POSTGRES_PORT:-5432}:5432"  #Without 127.0.0.1, Docker listens on all network interfaces (0.0.0.0). 
        # On a café or office Wi-Fi, other people on the network could try to connect to your database. With it, only your own machine can.
+    volumes:
+    - "./sql/init:/docker-entrypoint-initdb.d:ro" # the sql init in my pc to be the files to read inside the container
