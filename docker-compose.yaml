@@ -1,3 +1,5 @@
+
+name: olist-lakehouse
 services:
   postgres:
     image: postgres:16
@@ -14,5 +16,12 @@ services:
     volumes:
       - "./sql/init:/docker-entrypoint-initdb.d:ro" # the sql init in my pc to be the files to read inside the container
       - "pgdata:/var/lib/postgresql/data" # named volume
+    healthcheck: 
+      start_period: 10s
+      start_interval: 10s
+      test: ["CMD-SHELL","pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 5s
+      timeout: 5s
+      retries: 5
 volumes:
   pgdata: 
