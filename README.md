@@ -52,7 +52,7 @@ The three schemas follow the dbt layer convention and map to the bronze, silver 
 ├── infrastructure/    Terraform for Azure (v2)
 ├── tests/             Python unit tests
 ├── docs/              Exploration notes, data model, data issues
-├── docker-compose.yml
+├── docker-compose.yaml
 ├── .env.example       Template for the database credentials
 └── README.md
 ```
@@ -64,8 +64,8 @@ The three schemas follow the dbt layer convention and map to the bronze, silver 
 **1. Clone the repo and set the credentials**
 
 ```bash
-git clone https://github.com/<your-username>/olist-lakehouse.git
-cd olist-lakehouse
+git clone https://github.com/elouardyabderrahim/Olist-e-commerce-lakehouse.git
+cd Olist-e-commerce-lakehouse
 cp .env.example .env    # then set your own password in .env
 ```
 
@@ -77,7 +77,7 @@ Download the dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazi
 
 ```bash
 docker compose up -d
-docker ps               # wait until olist-postgres shows (healthy)
+docker ps               # wait until olis-db shows (healthy)
 ```
 
 On first start, the script in `sql/init/` creates the `raw`, `staging` and `marts` schemas.
@@ -85,7 +85,7 @@ On first start, the script in `sql/init/` creates the `raw`, `staging` and `mart
 **4. Check the database**
 
 ```bash
-docker exec -it olist-postgres psql -U olist -d olist -c "\dn"
+docker compose exec postgres psql -U olist -d olist -c "\dn"
 ```
 
 ## Data
