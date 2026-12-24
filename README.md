@@ -37,7 +37,7 @@ The three schemas follow the dbt layer convention and map to the bronze, silver 
 | Tool | Role |
 | --- | --- |
 | PostgreSQL 16 | Database, run with Docker Compose |
-| Python | Loads the raw CSV files into the `raw` schema |
+| Python 3.12 and uv | Downloads the raw files and loads them into the `raw` schema |
 | dbt | Transformations, tests and documentation |
 | Git and GitHub | Version control |
 
@@ -47,11 +47,11 @@ The three schemas follow the dbt layer convention and map to the bronze, silver 
 .
 ├── data/raw/          Olist CSV files (downloaded, not committed)
 ├── sql/init/          SQL run when the database is first created
-├── ingestion/         Scripts that load the raw files into PostgreSQL
+├── ingestion/         Scripts that download the raw files and load them into PostgreSQL
 ├── dbt/               dbt project: staging and marts models
 ├── infrastructure/    Terraform for Azure (v2)
 ├── tests/             Python unit tests
-├── docs/              Exploration notes, data model, data issues
+├── docs/              Exploration notes, data model, data issues, images
 ├── docker-compose.yaml
 ├── .env.example       Template for the database credentials
 └── README.md
@@ -59,7 +59,9 @@ The three schemas follow the dbt layer convention and map to the bronze, silver 
 
 ## How to run
 
-**Requirements:** Docker Desktop, Git, Python 3.12
+**Requirements:** Docker (Docker Desktop or OrbStack), Git, [uv](https://docs.astral.sh/uv/)
+
+uv installs the right Python version (3.12) automatically.
 
 **1. Clone the repo and set the credentials**
 
@@ -71,7 +73,15 @@ cp .env.example .env    # then set your own password in .env
 
 **2. Download the data**
 
-Download the dataset from [Kaggle](https://www.kaggle.com/datasets/olistbr/brazilian-ecommerce) and put the 9 CSV files in `data/raw/`.
+```bash
+uv sync                                   # installs Python 3.12 and the dependencies
+uv run python ingestion/download_raw.py   # downloads only the files missing from data/raw/
+```
+
+No Kaggle account is needed. The script checks `data/raw/` for the 9 expected files, downloads only the missing ones, then checks again. Expected output when one file is missing:
+
+
+![Output of download_raw.py when one file is missing](docs/images/messing_file.png)
 
 **3. Start PostgreSQL**
 
@@ -109,6 +119,7 @@ About 100,000 orders placed on the Olist marketplace in Brazil between 2016 and 
 - **Three schemas, one per layer.** `raw` keeps the source data unchanged so any later layer can be rebuilt from it.
 - **`marts` as the final layer.** dbt convention for business-facing models; here it holds the sales data mart, modeled as a star schema.
 - **Secrets stay out of Git.** Credentials live in `.env`, which is ignored; `.env.example` documents the variables.
+- **Download only what is missing.** The download script is idempotent: a second run downloads nothing, and it fails loudly if a file is still missing after the download.
 
 Data model details: to be written in `docs/data_model.md`.
 
