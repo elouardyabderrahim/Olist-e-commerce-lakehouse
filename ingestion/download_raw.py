@@ -1,7 +1,11 @@
-import os
+from pathlib import Path
 
-RAW_DATA_PATH: str = "../Olist e-commerce lakehouse/data/raw"
+import kagglehub
 
+RAW_DIR: Path = (
+    Path(__file__).resolve().parent.parent / "data" / "raw"
+)  # path is a type too
+DATASET = "olistbr/brazilian-ecommerce"
 EXPECTED_FILES = [
     "olist_customers_dataset.csv",
     "olist_geolocation_dataset.csv",
@@ -14,21 +18,34 @@ EXPECTED_FILES = [
     "product_category_name_translation.csv",
 ]
 
-if not os.path.isdir(RAW_DATA_PATH): # not false
-    raise FileNotFoundError(f"{RAW_DATA_PATH} : the dir does not exist make sure to create it first")
 
-files : list =[]
-for (dirpath,dirname,filenames) in os.walk(RAW_DATA_PATH):
-    files.extend(filenames)
-
-print("FILES======>",files)
-
-# the diff between the append and extend : 
-messing=[name for name in EXPECTED_FILES if name not in files] # name by name in the list of the expected files check   them if they are in the files 
-
-if messing :
-    print("download")
-else : print("no need")
+def find_missing_files() -> list[str]:
+    return [name for name in EXPECTED_FILES if not (RAW_DIR / name).is_file()]
 
 
-print(messing)
+def ensure_raw_files() -> None:
+    RAW_DIR.mkdir(parents=True, exist_ok=True)
+    missing = find_missing_files()
+
+    if not missing:
+        print(f"All the {len(EXPECTED_FILES)} are existed in the {RAW_DIR} ")
+        return
+
+    print(f"Missing {len(missing)} file(s): {missing}")
+
+    for name in missing:
+        print(f"Downloading {name} ...")
+        kagglehub.dataset_download(DATASET, path=name, output_dir=str(RAW_DIR))
+
+    still_missing = find_missing_files()
+
+    if still_missing:
+        raise FileNotFoundError(
+            f"Download finished but these files are still missing: {still_missing}"
+        )
+
+    print("Download complete ")
+
+
+if __name__ == "__main__":
+    ensure_raw_files()
